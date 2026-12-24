@@ -1,35 +1,56 @@
+
+import 'database/app_database.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const MyApp());
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  final database = AppDatabase();
+
+  runApp(MyApp(database: database));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  final AppDatabase database;
 
-  // This widget is the root of your application.
+  const MyApp({super.key, required this.database});
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      title: 'Minhas Tarefas',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF512DB8)),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF512DB8),
+        ),
       ),
-      home: const MyHomePage(title: 'Minhas Tarefas'),
+      home: MyHomePage(
+        title: 'Minhas Tarefas',
+        database: database,
+      ),
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
   final String title;
+  final AppDatabase database;
+
+  const MyHomePage({
+    super.key,
+    required this.title,
+    required this.database,
+  });
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  int selectedIndex = 0;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,8 +60,10 @@ class _MyHomePageState extends State<MyHomePage> {
         elevation: 0,
         centerTitle: true,
         toolbarHeight: 64,
-
-        leading: IconButton(onPressed: () {}, icon: Icon(Icons.menu, size: 25)),
+        leading: IconButton(
+          onPressed: () {},
+          icon: const Icon(Icons.menu, size: 25),
+        ),
         title: Text(
           widget.title,
           style: const TextStyle(
@@ -50,7 +73,6 @@ class _MyHomePageState extends State<MyHomePage> {
             fontFamily: 'Poppins',
           ),
         ),
-
         actions: [
           IconButton(
             onPressed: () {},
@@ -59,37 +81,43 @@ class _MyHomePageState extends State<MyHomePage> {
         ],
       ),
 
-      body: Center(child: Column()),
+      body: Center(
+        child: Column(
+          children: [
+            const SizedBox(height: 20),
+            const Text('Minhas tarefas'),
+          ],
+        ),
+      ),
+
       floatingActionButton: FloatingActionButton(
-        shape: CircleBorder(),
+        shape: const CircleBorder(),
         onPressed: () {},
         tooltip: 'Criar Tarefa',
-        backgroundColor: Color(0xFF512DB8),
+        backgroundColor: const Color(0xFF512DB8),
         child: const Icon(Icons.add, color: Colors.white),
       ),
 
       bottomNavigationBar: NavigationBar(
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFE5DDF7),
-        selectedIndex: 0,
-
+        selectedIndex: selectedIndex,
         onDestinationSelected: (index) {
-          // Alterar página selecionada
+          setState(() {
+            selectedIndex = index;
+          });
         },
-
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.list_alt_outlined),
             selectedIcon: Icon(Icons.list_alt),
             label: 'Todas',
           ),
-
           NavigationDestination(
             icon: Icon(Icons.pending_actions_outlined),
             selectedIcon: Icon(Icons.pending_actions),
             label: 'Pendentes',
           ),
-
           NavigationDestination(
             icon: Icon(Icons.task_alt_outlined),
             selectedIcon: Icon(Icons.task_alt),
